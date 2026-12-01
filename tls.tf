@@ -1,6 +1,6 @@
 # TLS Certificate
 resource "google_compute_managed_ssl_certificate" "this" {
-  count = var.ssl_certificate_name == "" && var.ssl_certificate_body == "" ? 1 : 0
+  count = var.ssl_certificate_name == "" && var.ssl_certificate_body == "" && !var.regional_gateway ? 1 : 0
   name  = var.name
 
   managed {
@@ -22,6 +22,8 @@ resource "google_compute_ssl_certificate" "custom" {
 
 # Frontend config for HTTPs redirect
 resource "kubernetes_manifest" "https_redirect" {
+  count = var.regional_gateway ? 0 : 1
+
   manifest = {
     "apiVersion" = "networking.gke.io/v1beta1"
     "kind"       = "FrontendConfig"
@@ -36,4 +38,9 @@ resource "kubernetes_manifest" "https_redirect" {
       }
     }
   }
+}
+
+moved {
+  from = kubernetes_manifest.https_redirect
+  to   = kubernetes_manifest.https_redirect[0]
 }

@@ -64,6 +64,12 @@ variable "database_transaction_log_retention_days" {
   }
 }
 
+variable "database_backup_location" {
+  description = "Cloud SQL backup location. Null uses the nearest multi-region."
+  type        = string
+  default     = null
+}
+
 variable "database_backup_enabled" {
   description = "Whether to enable Cloud SQL automated backups"
   type        = bool
@@ -248,6 +254,18 @@ variable "ssl_certificate_private_key" {
   type        = string
   sensitive   = true
   default     = ""
+}
+
+variable "regional_gateway" {
+  description = "Serve through a regional external Gateway with a Certificate Manager certificate instead of the global Ingress, so TLS terminates in the region."
+  type        = bool
+  default     = false
+}
+
+variable "proxy_only_subnetwork_cidr" {
+  description = "Proxy-only subnet for the regional Gateway."
+  type        = string
+  default     = "10.129.0.0/23"
 }
 
 variable "provision_static_ip" {

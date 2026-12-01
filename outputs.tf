@@ -21,6 +21,11 @@ output "cluster_token" {
 }
 
 output "ingress_ip" {
-  description = "The static global IP address reserved for the Ingress"
-  value       = var.provision_static_ip ? google_compute_global_address.ingress[0].address : null
+  description = "The static IP address of the Ingress or the regional Gateway"
+  value       = var.regional_gateway ? google_compute_address.gateway[0].address : (var.provision_static_ip ? google_compute_global_address.ingress[0].address : null)
+}
+
+output "certificate_dns_authorization" {
+  description = "DNS record that authorizes the regional Gateway certificate"
+  value       = var.regional_gateway ? google_certificate_manager_dns_authorization.this[0].dns_resource_record[0] : null
 }

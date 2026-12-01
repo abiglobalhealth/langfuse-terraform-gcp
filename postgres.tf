@@ -12,6 +12,7 @@ resource "google_sql_database_instance" "this" {
     backup_configuration {
       enabled                        = var.database_backup_enabled
       point_in_time_recovery_enabled = var.database_pitr_enabled
+      location                       = var.database_backup_location
       # Pin the retention explicitly: the valid range depends on the edition
       # (1-7 days on ENTERPRISE, 1-35 on ENTERPRISE_PLUS), and relying on
       # API-side defaults produced out-of-range values on ENTERPRISE.

@@ -8,6 +8,8 @@ resource "google_dns_managed_zone" "this" {
 
 # Get the load balancer IP
 data "kubernetes_ingress_v1" "langfuse" {
+  count = var.create_dns_zone && !var.regional_gateway ? 1 : 0
+
   metadata {
     name      = "langfuse"
     namespace = kubernetes_namespace.langfuse.metadata[0].name
@@ -26,5 +28,5 @@ resource "google_dns_record_set" "this" {
   type         = "A"
   ttl          = 300
 
-  rrdatas = [data.kubernetes_ingress_v1.langfuse.status.0.load_balancer.0.ingress.0.ip]
+  rrdatas = [var.regional_gateway ? google_compute_address.gateway[0].address : data.kubernetes_ingress_v1.langfuse[0].status.0.load_balancer.0.ingress.0.ip]
 }

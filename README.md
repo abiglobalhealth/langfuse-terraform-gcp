@@ -303,6 +303,9 @@ module "langfuse" {
 | ssl_certificate_name                | Name of an existing SSL certificate (e.g. created via `google_compute_ssl_certificate`). If provided, managed certificate creation is skipped.                                                            | string       | ""                      |    no    |
 | ssl_certificate_body                | Content of the SSL certificate (public key). Used to create a `google_compute_ssl_certificate` internally.                                                                                                | string       | ""                      |    no    |
 | ssl_certificate_private_key         | Content of the SSL certificate private key. Used to create a `google_compute_ssl_certificate` internally.                                                                                                 | string       | ""                      |    no    |
+| regional_gateway                    | Serve through a regional external Gateway instead of the global Ingress. See [Regional Gateway](#regional-gateway).                                                                                       | bool         | false                   |    no    |
+| proxy_only_subnetwork_cidr          | Proxy-only subnet for the regional Gateway                                                                                                                                                                | string       | "10.129.0.0/23"         |    no    |
+| database_backup_location            | Cloud SQL backup location. Null uses the nearest multi-region.                                                                                                                                            | string       | null                    |    no    |
 
 ## Custom SSL & Static IP
 
@@ -366,6 +369,25 @@ If you need a static IP address for your A-record *before* deploying the full st
     terraform apply
     ```
 
+## Regional Gateway
+
+The default Ingress creates a global external Application Load Balancer, so TLS terminates at Google's edge closest to each client, possibly outside the cluster's region. When traffic must be processed only in the region, set `regional_gateway = true`. The module then creates:
+
+- A GKE Gateway of class `gke-l7-regional-external-managed` with a regional static IP and an HTTP to HTTPS redirect.
+- A proxy-only subnet and a firewall rule for it and for health checks.
+- A regional Google-managed Certificate Manager certificate with DNS authorization.
+
+Set `database_backup_location` to the region as well: by default Cloud SQL stores backups in the nearest multi-region.
+
+To deploy with DNS managed outside Google Cloud:
+
+1.  Create the IP and the DNS authorization:
+    ```bash
+    terraform apply -target=module.langfuse.google_compute_address.gateway -target=module.langfuse.google_certificate_manager_dns_authorization.this
+    ```
+2.  Create the A record pointing to `terraform output ingress_ip` and the CNAME record from the `certificate_dns_authorization` output.
+3.  Run the full apply. The certificate is issued once the CNAME record resolves.
+
 ## Outputs
 
 | Name                   | Description                      |
@@ -374,7 +396,8 @@ If you need a static IP address for your A-record *before* deploying the full st
 | cluster_host           | GKE Cluster endpoint             |
 | cluster_ca_certificate | GKE Cluster CA certificate       |
 | cluster_token          | GKE Cluster authentication token |
-| ingress_ip             | Static IP address of the Ingress   |
+| ingress_ip             | Static IP address of the Ingress or the regional Gateway |
+| certificate_dns_authorization | DNS record that authorizes the regional Gateway certificate |
 
 ## Contributing
 

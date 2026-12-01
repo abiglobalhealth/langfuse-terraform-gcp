@@ -74,6 +74,6 @@ resource "google_service_networking_connection" "private_service_connection" {
 
 # Static External IP for Ingress
 resource "google_compute_global_address" "ingress" {
-  count = var.provision_static_ip ? 1 : 0
+  count = var.provision_static_ip && !var.regional_gateway ? 1 : 0
   name  = "${var.name}-ingress-ip"
 }

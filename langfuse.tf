@@ -129,7 +129,7 @@ EOT
 
   clickhouse_values = local.deploy_clickhouse ? local.clickhouse_internal_values : local.clickhouse_external_values
 
-  ingress_values    = <<EOT
+  ingress_values    = var.regional_gateway ? local.gateway_values : <<EOT
 langfuse:
   ingress:
     enabled: true
